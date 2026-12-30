@@ -1,4 +1,4 @@
-# Hemiciclo
+# ArchX
 
 Página para hacer diagramas de congreso y senado, y simular votaciones de la Asamblea General de la ONU.
 
