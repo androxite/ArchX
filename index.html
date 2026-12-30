@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemiciclo: diagramas de congreso y senado</title>
+<meta name="claude:search" content="Creador de infografías parlamentarias. Se capturan partidos, colores y escaños de una o dos cámaras para dibujar hemiciclos con titular, cifras grandes y mayoría necesaria. Los controles parecen una ventana de propiedades y la imagen se descarga en PNG o SVG.">
+<style>
+body{margin:0;padding:16px;background:#c9ccd1;color:#222;font:13px/1.4 Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+input,select,textarea,button{font:inherit;color:#222;background:#fff;border:1px solid #aaa;border-radius:0;padding:3px 5px;min-width:0}
+button{background:linear-gradient(#fff,#ddd);border-radius:3px;padding:4px 14px;cursor:pointer}button:hover{border-color:#555}
+:focus-visible{outline:2px solid #1f63a8;outline-offset:1px}
+.ventana{max-width:1280px;margin:auto;background:#fff;border:1px solid #888;box-shadow:0 4px 18px #0004}
+.barra{background:linear-gradient(#f4f4f4,#d9d9d9);border-bottom:1px solid #aaa;padding:7px 10px;font-weight:bold;font-size:14px}
+.tipo{padding:10px 12px;border-bottom:1px solid #bbb;margin:0 10px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.cuerpo{display:grid;grid-template-columns:470px minmax(0,1fr);gap:12px;padding:10px 12px;align-items:start}
+@media(max-width:900px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:2px groove #ddd;margin:0 0 8px;padding:6px 10px 10px;min-width:0}legend{font-weight:bold;color:#444}
+.p{display:grid;grid-template-columns:120px minmax(0,1fr);gap:5px 8px;align-items:center}
+input[type=color]{width:44px;height:24px;padding:1px}
+.f{display:grid;grid-template-columns:34px minmax(0,1fr) 62px 62px 22px 22px 22px;gap:3px;margin-bottom:4px;align-items:center}
+.f input[type=color]{width:34px}.f button{padding:2px 0}.f select{padding:3px 0}
+.sl{display:flex;gap:6px;align-items:center;margin:0 0 6px}.sl input[type=range]{flex:1}.sl input[type=number]{width:70px}
+input[type=range]{padding:0;border:0}
+.f input[type=range]{grid-column:2/-4;width:100%;margin-bottom:6px}
+.mini{display:flex;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px;align-items:center}.mini input[type=number]{width:70px}
+#vista{display:block;width:100%;height:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #aaa;margin-bottom:8px}.tabs button{border-radius:4px 4px 0 0;border-bottom:0;padding:5px 10px}.tabs button[aria-selected=true]{background:#fff;font-weight:bold}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:3px 4px;text-align:right}td:first-child,th:first-child{text-align:left}
+textarea.ancho{width:100%}.nota{color:#666;font-size:12px;margin:6px 0}.co{display:block;width:100%;text-align:left;margin-bottom:3px;padding:3px 8px}
+.logo{grid-column:span 3;font-size:11px;cursor:pointer;text-decoration:underline;margin-bottom:6px;text-align:right}.logo input{display:none}
+.secciones{display:flex;gap:4px;padding:8px 10px 0;background:#e6e6e6;border-bottom:1px solid #999}.secciones button{border-radius:5px 5px 0 0;border-bottom:0;padding:8px 18px;font-size:14px}.secciones button[aria-selected=true]{background:#fff;font-weight:bold;margin-bottom:-1px;padding-bottom:9px}
+.pie{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+#estado{margin-right:auto;color:#555}
+</style>
+</head>
+<body>
+<div class="ventana">
+<div class="barra">Propiedades del diagrama</div>
+<div class="secciones" role="tablist" aria-label="Sección"><button type="button" role="tab" data-sec="congreso">Congreso y Senado</button><button type="button" role="tab" data-sec="onu">Naciones Unidas</button></div>
+<div class="tipo" id="filaTipo" role="radiogroup" aria-label="Tipo de diagrama">Tipo de diagrama:
+  <label><input type="radio" name="modo" value="dos"> Dos cámaras</label>
+  <label><input type="radio" name="modo" value="alta"> Solo cámara alta</label>
+  <label><input type="radio" name="modo" value="baja"> Solo cámara baja</label>
+</div>
+<div class="tipo" id="filaEstilo"><label>Estilo: <select id="estilo">
+  <option value="puntos">Puntos en arco</option><option value="cuadros">Cuadros en arco</option><option value="solido">Arco sólido</option>
+  <option value="circulo">Círculo completo</option><option value="bancas">Bancadas enfrentadas</option><option value="cuadricula">Cuadrícula</option><option value="barra">Barra apilada</option>
+</select></label></div>
+<div class="cuerpo">
+<div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="diseno" aria-selected="true">Diseño</button><button type="button" data-tab="partidos">Partidos</button><button type="button" data-tab="votos">Votos</button><button type="button" data-tab="comparar">Comparar</button><button type="button" data-tab="coaliciones">Coaliciones</button><button type="button" data-tab="proyectos">Proyectos</button><button type="button" data-tab="onu" hidden></button>
+  </div>
+  <div data-pan="diseno">
+  <fieldset><legend>Tema y formato</legend><div class="p">
+    <label for="tema">Tema:</label><select id="tema"><option value="claro">Infografía clara</option><option value="oscuro">Oscuro</option><option value="periodico">Periódico</option><option value="propio">Personalizado</option></select>
+    <label for="formato">Formato:</label><select id="formato"><option value="0">Automático</option><option value="1">Cuadrado 1:1</option><option value="1.25">Vertical 4:5</option><option value="1.7778">Historia 9:16</option></select>
+  </div></fieldset>
+  <fieldset><legend>Textos</legend><div class="p">
+    <label for="titulo">Titular:</label><input id="titulo" maxlength="70">
+    <label for="sub">Descripción:</label><textarea id="sub" rows="3" maxlength="240"></textarea>
+    <label for="nota">Fecha o fuente:</label><input id="nota" maxlength="90">
+  </div></fieldset>
+  <fieldset><legend>Apariencia</legend><div class="p">
+    <label for="fuente">Fuente:</label><select id="fuente"><option>Trebuchet MS</option><option>Arial</option><option>Verdana</option><option>Georgia</option></select>
+    <label for="tam">Tamaño del titular:</label><input id="tam" type="number" min="24" max="60">
+    <label for="tinta">Color del texto:</label><input id="tinta" type="color">
+    <label for="fondo">Fondo:</label><input id="fondo" type="color">
+    <label for="linea">Color del arco:</label><input id="linea" type="color">
+    <label for="gris">Sin asignar:</label><input id="gris" type="color">
+    <label for="punto">Tamaño del punto:</label><input id="punto" type="range" min="60" max="115">
+    <label for="hueco">Hueco central:</label><input id="hueco" type="range" min="25" max="70">
+  </div></fieldset>
+  </div>
+  <div data-pan="partidos" hidden><div id="camaras"></div></div>
+  <div data-pan="onu" hidden><fieldset><legend>Votación en la Asamblea General</legend><div class="p">
+    <label for="oItem">Tema y documento:</label><input id="oItem" data-o="item" maxlength="60">
+    <label for="oTitulo">Título:</label><input id="oTitulo" data-o="titulo" maxlength="90">
+    <label for="oFecha">Fecha:</label><input id="oFecha" data-o="fecha" maxlength="40">
+    <label for="oHora">Hora:</label><input id="oHora" data-o="hora" maxlength="14">
+    <label for="oEstado">Encabezado:</label><input id="oEstado" data-o="estado" maxlength="30">
+    <label for="oVista">Vista:</label><select id="oVista" data-o="vista"><option value="real">Pantalla de sala</option><option value="tablero">Tablero resumido</option><option value="hemi">Hemiciclo</option><option value="mapa">Mapa mundial</option></select>
+    <label for="oIdioma">Países en:</label><select id="oIdioma" data-o="idioma"><option value="es">Español</option><option value="en">Inglés</option></select>
+    <label for="oFormato">Formato:</label><select id="oFormato" data-o="formato"><option value="0">Automático</option><option value="1">Cuadrado 1:1</option><option value="1.25">Vertical 4:5</option><option value="1.7778">Historia 9:16</option></select>
+    <label for="oRegla">Mayoría requerida:</label><select id="oRegla" data-o="regla"><option value="simple">Simple</option><option value="dos">Dos terceras partes</option></select>
+  </div>
+  <p class="nota">Toca un país en la vista previa del tablero para cambiar su voto: a favor, en contra, abstención o sin voto. La mayoría se calcula sobre los votos a favor y en contra.</p>
+  <div class="mini">Marcar todos: <button type="button" data-todos="f">A favor</button><button type="button" data-todos="n">Sin voto</button><button type="button" data-todos="ej">Cargar ejemplo</button></div>
+  <div class="mini"><select id="oVoto" aria-label="Voto a asignar"><option value="f">A favor</option><option value="c">En contra</option><option value="a">Abstención</option><option value="n">Sin voto</option></select><input id="oLista" placeholder="Países separados por comas" style="flex:1"><button type="button" id="oAsignar">Asignar</button></div>
+  <p id="oResultado" class="nota" role="status"></p></fieldset></div>
+  <div data-pan="votos" hidden><fieldset><legend>De votos a escaños</legend>
+    <div class="p"><label for="vCam">Cámara:</label><select id="vCam"><option value="baja">Cámara baja</option><option value="alta">Cámara alta</option></select>
+    <label for="metodo">Método:</label><select id="metodo"><option value="dhondt">D'Hondt</option><option value="sl">Sainte-Laguë</option><option value="hare">Resto mayor (Hare)</option></select>
+    <label for="umbral">Umbral mínimo (%):</label><input id="umbral" type="number" min="0" max="100" step="0.5"></div>
+    <div id="votos"></div>
+    <p class="nota">Se reparten todos los escaños de la cámara en una sola circunscripción, con el umbral sobre la suma de votos capturados. No reproduce sistemas con distritos ni topes de sobrerrepresentación.</p>
+    <button type="button" id="repartir">Aplicar al diagrama</button>
+  </fieldset></div>
+  <div data-pan="comparar" hidden><fieldset><legend>Comparar con otra elección</legend>
+    <p class="nota">Guarda la composición actual como «anterior» y después cambia los escaños o carga otros. Los partidos se emparejan por nombre.</p>
+    <button type="button" id="guardaRef">Usar la actual como anterior</button> <button type="button" id="borraRef">Quitar comparación</button>
+    <div id="cambios"></div>
+  </fieldset></div>
+  <div data-pan="coaliciones" hidden><fieldset><legend>Coaliciones posibles</legend>
+    <p class="nota">Combinaciones en las que no sobra ningún partido. Solo es aritmética: no toma en cuenta afinidades políticas. Toca una para resaltarla.</p>
+    <div id="coals"></div>
+  </fieldset></div>
+  <div data-pan="proyectos" hidden>
+  <fieldset><legend>Plantillas reales</legend><div class="p"><label for="plantilla">Cargar:</label><select id="plantilla"><option value="">Elegir…</option><option value="mx">México (Diputados y Senado)</option><option value="us">Estados Unidos (elección 2026)</option><option value="es">España (Congreso, 2026)</option></select></div><p class="nota">Reemplaza el diagrama actual. La fuente y la fecha aparecen al pie.</p></fieldset>
+  <fieldset><legend>Mis proyectos</legend>
+    <div class="mini"><input id="nombreP" placeholder="Nombre del proyecto" maxlength="50"><button type="button" id="guardaP">Guardar</button></div>
+    <div id="proyectos"></div>
+    <p class="nota">Se guardan solo en este navegador. Para respaldarlos, descarga el archivo.</p>
+    <div class="mini"><button type="button" id="bajaJson" hidden>Descargar archivo</button><label>Abrir archivo: <input type="file" id="abreJson" accept=".json"></label></div>
+  </fieldset>
+  <fieldset><legend>Pegar desde Excel</legend>
+    <p class="nota">Una fila por partido: nombre, escaños y, si quieres, votos.</p>
+    <textarea id="pegado" class="ancho" rows="5"></textarea>
+    <div class="mini"><select id="pCam" aria-label="Cámara"><option value="baja">Cámara baja</option><option value="alta">Cámara alta</option></select><button type="button" id="pegar">Reemplazar partidos</button></div>
+  </fieldset></div>
+</div>
+<fieldset><legend>Vista previa</legend><div id="lienzo"></div></fieldset>
+</div>
+<div class="pie">
+  <span id="estado" role="status"></span>
+  <button id="png" type="button" hidden>Descargar PNG</button>
+  <button id="svgd" type="button" hidden>Descargar SVG</button>
+  <button id="copiar" type="button">Copiar SVG</button>
+  <button id="reset" type="button">Restablecer</button>
+</div>
+</div>
+<script src="mapa.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=(n,c,e,l)=>({n,c,e,l,co:false});
+const base={v:2,onu:null,tema:'claro',formato:0,ref:null,metodo:'dhondt',umbral:3,estilo:'puntos',modo:'dos',titulo:'El Partido Azul logra la mayoría en el Congreso',sub:'Resultados de ejemplo: el Partido Azul obtiene 54 escaños en el Senado y 224 en la Cámara de Diputados.',nota:'Datos ficticios de ejemplo',
+ fuente:'Trebuchet MS',tam:40,tinta:'#1f1d1c',fondo:'#fdfbf8',linea:'#9a9a9a',gris:'#adadad',punto:90,hueco:45,
+ alta:{nombre:'Senado',total:100,filas:6,partidos:[P('Partido Rojo','#c53842',42,'i'),P('Partido Azul','#1f63a8',54,'d')]},
+ baja:{nombre:'Cámara de Diputados',total:435,filas:11,partidos:[P('Partido Rojo','#c53842',135,'i'),P('Partido Azul','#1f63a8',224,'d')]}};
+let S;
+const MAX=9999,aPos=n=>Math.round(1000*Math.cbrt(n/MAX)),aNum=v=>Math.round(MAX*(v/1000)**3);
+let cuadro=0;const luego=()=>{cuadro||=requestAnimationFrame(()=>{cuadro=0;pintar()})};
+const num=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||0));
+function reparto(n,w){const t=w.reduce((a,b)=>a+b,0),q=w.map(x=>n*x/t),r=q.map(Math.floor);let f=n-r.reduce((a,b)=>a+b,0);
+  q.map((v,i)=>[v-r[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(f>0){r[i]++;f--}});return r}
+function arco(N,filas,A=Math.PI){
+  const r0=S.hueco/100,c=A>6?0:1;
+  const geo=R=>{const d=R>1?(1-r0)/(R-1):1-r0,radios=[...Array(R)].map((_,i)=>R>1?r0+d*i:(1+r0)/2);return{d,radios,cap:radios.map(r=>Math.max(1,Math.floor(A*r/d)+c))}};
+  const cabe=R=>geo(R).cap.reduce((a,b)=>a+b,0)>=N;let R=filas;if(!R||!cabe(R)){R=1;while(R<200&&!cabe(R))R++}
+  R=Math.max(1,Math.min(R,N));
+  const g=geo(R),n=reparto(N,g.radios),pts=[];let paso=g.d;
+  g.radios.forEach((r,i)=>{const k=n[i];const da=k>1?A/(k-c):0;if(k>1)paso=Math.min(paso,2*r*Math.sin(da/2));
+    for(let j=0;j<k;j++){const a=c?(k>1?A-da*j:A/2):1.5*Math.PI-da*(j+.5);pts.push({x:r*Math.cos(a),y:-r*Math.sin(a),a,r})}});
+  pts.sort((p,q)=>q.a-p.a||p.r-q.r);
+  return{pts,rad:paso*.42};
+}
+const asignados=c=>c.partidos.reduce((a,p)=>a+p.e,0);
+function grupos(c){
+  const iz=c.partidos.filter(p=>p.l==='i'),de=c.partidos.filter(p=>p.l==='d'),libres=c.total-asignados(c);
+  return[...iz,...(libres>0?[{n:'Sin asignar',c:S.gris,e:libres,vacio:true}]:[]),...de];
+}
+const medir=document.createElement('canvas').getContext('2d');
+function partir(t,px,ancho,peso){medir.font=`${peso||400} ${px}px "${S.fuente}", sans-serif`;const L=[];let l='';
+  t.split(/\s+/).forEach(w=>{const n=l?l+' '+w:w;if(l&&medir.measureText(n).width>ancho){L.push(l);l=w}else l=n});if(l)L.push(l);return L}
+function texto(x,y,t,px,o={}){return`<text x="${x}" y="${y}" font-size="${px}" fill="${o.c||S.tinta}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}">${esc(t)}</text>`}
+const opaco=(c,p)=>c.partidos.some(q=>q.co)&&!p.co&&!p.vacio?' opacity=".25"':'';
+const marca=(x,y,r,c,p,cuad)=>cuad?`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" fill="${p.c}"${opaco(c,p)}/>`
+  :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${p.c}"${opaco(c,p)}/>`;
+function puntos(c,cx,cy,R,inv,A){
+  const g=grupos(c),N=g.reduce((a,p)=>a+p.e,0);if(!N)return'';
+  const{pts,rad}=arco(N,c.filas,A),cuad=S.estilo==='cuadros';let i=0,s='';
+  g.forEach(p=>{for(let k=0;k<p.e;k++){const q=pts[i++];s+=marca(cx+q.x*R,cy+(inv?-q.y:q.y)*R,rad*R*S.punto/90*(cuad?.9:1),c,p,cuad)}});
+  return s;
+}
+function sectores(c,cx,cy,R,inv){
+  const g=grupos(c),N=g.reduce((a,p)=>a+p.e,0),r=R*S.hueco/100,f=inv?-1:1;let a=Math.PI,s='';
+  const pt=(rr,t)=>`${(cx+rr*Math.cos(t)).toFixed(2)} ${(cy-f*rr*Math.sin(t)).toFixed(2)}`;
+  g.forEach(p=>{if(!p.e)return;const b=a-Math.PI*p.e/N;
+    s+=`<path d="M${pt(R,a)}A${R} ${R} 0 0 ${inv?0:1} ${pt(R,b)}L${pt(r,b)}A${r} ${r} 0 0 ${inv?1:0} ${pt(r,a)}Z" fill="${p.c}" stroke="${S.fondo}" stroke-width="2"${opaco(c,p)}/>`;a=b});
+  return s;
+}
+const figura=(c,cx,cy,R,inv)=>S.estilo==='solido'?sectores(c,cx,cy,R,inv):puntos(c,cx,cy,R,inv);
+function paso(ps,w,h){const N=ps.reduce((a,p)=>a+p.e,0);if(!N)return Infinity;const f=Math.max(1,Math.round(Math.sqrt(N*h/w)));return Math.min(w/Math.ceil(N/f),h/f)}
+function bloque(c,ps,x,y,w,h,tope=Infinity){
+  const N=ps.reduce((a,p)=>a+p.e,0);if(!N)return'';
+  const d=Math.min(tope,paso(ps,w,h)),f=Math.max(1,Math.min(Math.floor(h/d),Math.round(Math.sqrt(N*h/w)))),col=Math.ceil(N/f);
+  const x0=x+(w-col*d)/2,y0=y+(h-f*d)/2;let i=0,s='';
+  ps.forEach(p=>{for(let k=0;k<p.e;k++,i++)s+=marca(x0+(Math.floor(i/f)+.5)*d,y0+(i%f+.5)*d,d*.42*Math.min(1.1,S.punto/90),c,p,S.estilo==='cuadricula')});
+  return s;
+}
+function apilado(yy){
+  let s='',y=yy;
+  (S.modo==='dos'?['alta','baja']:[S.modo]).forEach(k=>{
+    const c=S[k],g=grupos(c),N=Math.max(c.total,asignados(c));
+    s+=texto(75,y+24,c.nombre.toUpperCase(),24,{w:700})+texto(1045,y+24,`Total de escaños: ${N}  ·  Mayoría: ${mayoria(c)}`,19,{a:'end'})+linea(`M75 ${y+38}H1045`);
+    y+=60;let h;
+    if(esArco()){h=500;s+=figura(c,560,y+488,480,false)+total(c,560,y+455)}
+    else if(S.estilo==='circulo'){h=560;s+=puntos(c,560,y+280,270,false,2*Math.PI)+texto(560,y+290,N,32,{a:'middle',w:700})}
+    else if(S.estilo==='cuadricula'){h=380;s+=bloque(c,g,75,y,970,h)}
+    else if(S.estilo==='bancas'){h=430;const iz=g.filter(p=>!p.vacio&&p.l==='i'),de=g.filter(p=>!p.vacio&&p.l==='d'),va=g.filter(p=>p.vacio),w=va.length?800:970;
+      const t=Math.min(paso(iz,w,185),paso(de,w,185));s+=bloque(c,iz,75,y,w,185,t)+bloque(c,de,75,y+245,w,185,t)+bloque(c,va,905,y,140,430,t)}
+    else{h=110;let x=75;g.forEach(p=>{const w=970*p.e/N;s+=`<rect x="${x.toFixed(1)}" y="${y+15}" width="${w.toFixed(1)}" height="80" fill="${p.c}"${opaco(c,p)}/>`;x+=w});
+      const mx=75+970*mayoria(c)/N;s+=`<path d="M${mx} ${y}V${y+110}" stroke="${S.tinta}" stroke-width="2" stroke-dasharray="6 4"/>`}
+    y+=h+36;let x=75;
+    g.filter(p=>!p.vacio).forEach(p=>{medir.font=`700 22px "${S.fuente}"`;const t=`${p.n}: ${p.e}${delta(c,p)}`,w=medir.measureText(t).width+60;
+      if(x+w>1060&&x>75){x=75;y+=34}
+      s+=marcaPartido(p,x+8,y-7,8)+texto(x+24,y,t,22,{w:700});x+=w});
+    y+=50;
+  });
+  return{s,y};
+}
+const marcaPartido=(p,x,y,r)=>p.logo?`<image href="${p.logo}" x="${x-r*1.8}" y="${y-r*1.8}" width="${r*3.6}" height="${r*3.6}"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${p.c}"/>`;
+function delta(c,p){const k=c===S.alta?'alta':'baja';if(!S.ref)return'';const d=p.e-(S.ref[k][p.n]||0);return d>0?` (+${d})`:d<0?` (−${-d})`:' (=)'}
+function rotulos(c,y,paso){
+  let s='';
+  [['i',303,'end',298],['d',819,'start',825]].forEach(([l,x,a,px])=>{
+    const ps=c.partidos.filter(p=>p.l===l),h=Math.min(100,paso/Math.max(1,ps.length)),k=h/100;
+    ps.forEach((p,i)=>{const yy=y+i*h;
+      s+=marcaPartido(p,px,yy,6*Math.max(k,.7)*(p.logo?1.4:1));
+      medir.font=`400 ${28*Math.max(k,.55)}px "${S.fuente}"`;
+      const largo=medir.measureText(p.n).width>270?' textLength="270" lengthAdjust="spacingAndGlyphs"':'';
+      s+=texto(x,yy+36*Math.max(k,.55),p.n,28*Math.max(k,.55),{a}).replace('<text ','<text'+largo+' ')+texto(x,yy+36*Math.max(k,.55)+40*Math.max(k,.5),p.e+delta(c,p),40*Math.max(k,.5),{a,w:700,c:p.c})});
+  });
+  return s;
+}
+const mayoria=c=>Math.floor(Math.max(c.total,asignados(c))/2)+1;
+function encabezado(c,x,y0,y1,arriba){
+  const L=partir(c.nombre.toUpperCase(),24,270,700);let s=`<path d="M${x} ${y0}V${y1}" stroke="${S.linea}" fill="none"/>`;
+  const yn=arriba?y0+22:y1-22-(L.length-1)*28;
+  L.forEach((l,i)=>s+=texto(x-16,yn+i*28,l,24,{a:'end',w:700}));
+  const ym=arriba?y0+20:y1-92;
+  ['Escaños','necesarios para','la mayoría'].forEach((l,i)=>s+=texto(x+16,ym+i*24,l,19));
+  return s+texto(x+16,ym+86,mayoria(c),36,{w:700});
+}
+const total=(c,x,y)=>texto(x,y,'Total de escaños',17,{a:'middle'})+texto(x,y+23,Math.max(c.total,asignados(c)),18,{a:'middle',w:700});
+const linea=d=>`<path d="${d}" stroke="${S.linea}" stroke-width="1.3" fill="none"/>`;
+const esArco=()=>['puntos','cuadros','solido'].includes(S.estilo);
+const PAISES="Afghanistan|Afganistán;Albania;Algeria|Argelia;Andorra;Angola;Antigua and Barbuda|Antigua y Barbuda;Argentina;Armenia;Australia;Austria;Azerbaijan|Azerbaiyán;Bahamas;Bahrain|Baréin;Bangladesh;Barbados;Belarus|Bielorrusia;Belgium|Bélgica;Belize|Belice;Benin|Benín;Bhutan|Bután;Bolivia;Bosnia and Herzegovina|Bosnia y Herzegovina;Botswana|Botsuana;Brazil|Brasil;Brunei Darussalam|Brunéi;Bulgaria;Burkina Faso;Burundi;Cabo Verde;Cambodia|Camboya;Cameroon|Camerún;Canada|Canadá;Central African Republic|República Centroafricana;Chad;Chile;China;Colombia;Comoros|Comoras;Congo;Costa Rica;Côte d'Ivoire|Costa de Marfil;Croatia|Croacia;Cuba;Cyprus|Chipre;Czechia|Chequia;DPR Korea|Corea del Norte;DR Congo|RD del Congo;Denmark|Dinamarca;Djibouti|Yibuti;Dominica;Dominican Republic|República Dominicana;Ecuador;Egypt|Egipto;El Salvador;Equatorial Guinea|Guinea Ecuatorial;Eritrea;Estonia;Eswatini|Esuatini;Ethiopia|Etiopía;Fiji|Fiyi;Finland|Finlandia;France|Francia;Gabon|Gabón;Gambia;Georgia;Germany|Alemania;Ghana;Greece|Grecia;Grenada|Granada;Guatemala;Guinea;Guinea-Bissau|Guinea-Bisáu;Guyana;Haiti|Haití;Honduras;Hungary|Hungría;Iceland|Islandia;India;Indonesia;Iran|Irán;Iraq|Irak;Ireland|Irlanda;Israel;Italy|Italia;Jamaica;Japan|Japón;Jordan|Jordania;Kazakhstan|Kazajistán;Kenya|Kenia;Kiribati;Kuwait;Kyrgyzstan|Kirguistán;Lao PDR|Laos;Latvia|Letonia;Lebanon|Líbano;Lesotho|Lesoto;Liberia;Libya|Libia;Liechtenstein;Lithuania|Lituania;Luxembourg|Luxemburgo;Madagascar;Malawi|Malaui;Malaysia|Malasia;Maldives|Maldivas;Mali|Malí;Malta;Marshall Islands|Islas Marshall;Mauritania;Mauritius|Mauricio;Mexico|México;Micronesia;Monaco|Mónaco;Mongolia;Montenegro;Morocco|Marruecos;Mozambique;Myanmar;Namibia;Naoero|Naoero (Nauru);Nepal;Netherlands|Países Bajos;New Zealand|Nueva Zelanda;Nicaragua;Niger|Níger;Nigeria;North Macedonia|Macedonia del Norte;Norway|Noruega;Oman|Omán;Pakistan|Pakistán;Palau|Palaos;Panama|Panamá;Papua New Guinea|Papúa Nueva Guinea;Paraguay;Peru|Perú;Philippines|Filipinas;Poland|Polonia;Portugal;Qatar|Catar;Republic of Korea|Corea del Sur;Republic of Moldova|Moldavia;Romania|Rumania;Russian Federation|Rusia;Rwanda|Ruanda;Saint Kitts and Nevis|San Cristóbal y Nieves;Saint Lucia|Santa Lucía;Saint Vincent and the Grenadines|San Vicente y las Granadinas;Samoa;San Marino;Sao Tome and Principe|Santo Tomé y Príncipe;Saudi Arabia|Arabia Saudita;Senegal;Serbia;Seychelles;Sierra Leone|Sierra Leona;Singapore|Singapur;Slovakia|Eslovaquia;Slovenia|Eslovenia;Solomon Islands|Islas Salomón;Somalia;South Africa|Sudáfrica;South Sudan|Sudán del Sur;Spain|España;Sri Lanka;Sudan|Sudán;Suriname|Surinam;Sweden|Suecia;Switzerland|Suiza;Syrian Arab Republic|Siria;Tajikistan|Tayikistán;Thailand|Tailandia;Timor-Leste|Timor Oriental;Togo;Tonga;Trinidad and Tobago|Trinidad y Tobago;Tunisia|Túnez;Türkiye|Turquía;Turkmenistan|Turkmenistán;Tuvalu;Uganda;Ukraine|Ucrania;United Arab Emirates|Emiratos Árabes Unidos;United Kingdom|Reino Unido;United Republic of Tanzania|Tanzania;United States|Estados Unidos;Uruguay;Uzbekistan|Uzbekistán;Vanuatu;Venezuela;Viet Nam|Vietnam;Yemen;Zambia;Zimbabwe|Zimbabue".split(';').map(x=>{const[en,es]=x.split('|');return{en,es:es||en}});
+const EJEMPLO={item:'Item 33 - A/81/L.14',titulo:'The Syrian Golan',fecha:'12/1/2026',hora:'4:05:33 PM',estado:'Voting Started',vista:'real',idioma:'es',regla:'simple',v:"naffffnfafffffffffffnfnffaffffafnfffcffaffffafnffnaaffnfanfaffnfaffafffffffaffffffcffffffnfffffffffafafffffaffacfffffnfaffafffafffcaccffffffaffafffafnffanffaaaffnffffffffffaafffnffffffcfffnffnf"};
+const VOTOS={f:['A favor','#149b48','+'],c:['En contra','#d9211c','−'],a:['Abstención','#f4d91f','×'],n:['Sin voto','#6b6f76','']};
+const cuenta=k=>[...S.onu.v].filter(x=>x===k).length;
+function veredicto(){const f=cuenta('f'),c=cuenta('c');if(!f&&!c)return'Sin votos emitidos';
+  return(S.onu.regla==='dos'?f*3>=(f+c)*2:f>c)?'Aprobada':'No aprobada'}
+const signo=(x,y,k,t=16)=>k==='n'?'':`<rect x="${x}" y="${y}" width="${t}" height="${t}" rx="2" fill="${VOTOS[k][1]}"/><text x="${x+t/2}" y="${y+t*.82}" font-size="${t}" font-weight="700" text-anchor="middle" fill="${k==='a'?'#000':'#fff'}">${VOTOS[k][2]}</text>`;
+const AVISO='Elaborado con Hemiciclo · No es un documento oficial de la ONU';
+// Pantalla de sala: mismas proporciones y abreviaturas que un tablero de votación
+const ROTULOS={'Antigua and Barbuda':'ANTIGUA-BARBUDA','Bosnia and Herzegovina':'BOSNIA-HERZEGOVINA','DPR Korea':'DEM PR OF KOREA','DR Congo':'DEM REP OF THE CONGO',
+ 'Côte d\'Ivoire':"COTE D'IVOIRE",'Iran':'IRAN (ISLAMIC REP OF)','Kyrgyzstan':'KYRGYZ REPUBLIC','Micronesia':'MICRONESIA (FS)','Netherlands':'NETHERLANDS (KINGDOM OF THE)',
+ 'Republic of Korea':'REP OF KOREA','Republic of Moldova':'REP OF MOLDOVA','Türkiye':'TURKIYE','United Republic of Tanzania':'UNITED REP TANZANIA'};
+const LETRA="'Open Sans','Noto Sans','Segoe UI',Verdana,sans-serif";
+function icono(x,y,w,h,k){if(k==='n')return'';const cx=x+w/2,cy=y+h/2,a=w*.32,b=h*.32;
+  const trazo=k==='f'?`M${cx-a} ${cy}H${cx+a}M${cx} ${cy-b}V${cy+b}`:k==='c'?`M${cx-a} ${cy}H${cx+a}`:`M${cx-a*.8} ${cy-b}L${cx+a*.8} ${cy+b}M${cx+a*.8} ${cy-b}L${cx-a*.8} ${cy+b}`;
+  return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${{f:'#12a150',c:'#f60000',a:'#ffff19'}[k]}"/><path d="${trazo}" stroke="${k==='a'?'#000':'#fff'}" stroke-width="${h*.17}" fill="none"/>`}
+function svgSala(){
+  const o=S.onu,W=1378,H=800;
+  const t=(x,y,txt,px,extra='',c='#fff')=>`<text x="${x}" y="${y}" font-size="${px}" font-weight="700" fill="${c}" font-family="${LETRA}"${extra}>${esc(txt)}</text>`;
+  let s=`<rect width="${W}" height="3" fill="#2b9be8"/>`;
+  [[2,399],[404,325],[733,324],[1061,317]].forEach(([x,w])=>s+=`<rect x="${x}" y="3" width="${w}" height="34" fill="#ff86ff"/>`);
+  s+=t(398,27,o.estado,20,' text-anchor="end"','#000')+t(566,27,'SIMULACIÓN · NO OFICIAL',17,' text-anchor="middle"','#000')+t(895,27,o.fecha,20,' text-anchor="middle"','#000')+t(1220,27,o.hora,20,' text-anchor="middle"','#000');
+  s+=t(3,59,o.item,24)+t(3,87,o.titulo,23);
+  medir.font=`700 16px ${LETRA}`;
+  PAISES.forEach((p,i)=>{const x=3+Math.floor(i/30)*197.7,y=92+(i%30)*21.3;
+    let n=ROTULOS[p.en]||p.en.toUpperCase();
+    if(medir.measureText(n).width>164){while(medir.measureText(n+'...').width>164)n=n.slice(0,-1);n=n.trimEnd()+'...'}
+    s+=`<g data-p="${i}" style="cursor:pointer"><title>${esc(p[o.idioma])}: ${VOTOS[o.v[i]][0]}</title><rect x="${x}" y="${y}" width="196" height="21" fill="#000"/>${icono(x+1,y+1.5,22,18,o.v[i])}${t(x+28,y+16,n,16)}</g>`});
+  [['f',10,53,'IN FAVOUR: '],['c',507,550,'AGAINST:'],['a',1003,1047,'ABSTENTION:']].forEach(([k,xi,x,l])=>{
+    s+=icono(xi,741,34,27,k)+`<rect x="${x}" y="742" width="324" height="35" fill="${{f:'#12a83c',c:'#f60000',a:'#ffff19'}[k]}"/>`+t(x+12,767,l+cuenta(k),21,'',k==='a'?'#000':'#fff')});
+  s+=t(3,795,AVISO,11,'','#9a9a9a');
+  return enmarcar(s,W,H,'#000',o.titulo);
+}
+function svgMapa(){
+  const o=S.onu;
+  if(typeof MAPA==='undefined')return enmarcar(texto(560,200,'No se pudo cargar el mapa. Recarga la página.',22,{a:'middle'}),1120,400,S.fondo,o.titulo);
+  const y0=115,H=y0+MAPA.alto+135,relleno=k=>k==='n'?'#80858e':VOTOS[k][1];
+  let s=texto(560,52,o.titulo,32,{a:'middle',w:700})+texto(560,86,`${o.item} · ${o.fecha}`,18,{a:'middle'});
+  s+=`<g transform="translate(10 ${y0})"><path d="${MAPA.otros}" fill="${S.gris}" opacity=".35"/>`;
+  const marcas=[];
+  MAPA.paises.forEach((m,i)=>{const p=PAISES[i],k=o.v[i],tit=`<title>${esc(p[o.idioma])}: ${VOTOS[k][0]}</title>`;
+    if(m.d)s+=`<g data-p="${i}" style="cursor:pointer">${tit}<path d="${m.d}" fill="${relleno(k)}" stroke="${S.fondo}" stroke-width=".5"/></g>`;
+    if(m.p)marcas.push(`<g data-p="${i}" style="cursor:pointer">${tit}<circle cx="${m.p[0]}" cy="${m.p[1]}" r="4" fill="${relleno(k)}" stroke="${S.tinta}" stroke-width=".7"/></g>`)});
+  s+=marcas.join('')+'</g>';
+  ['f','c','a','n'].forEach((k,j)=>{const x=200+j*240,y=y0+MAPA.alto+45;
+    s+=`<rect x="${x-70}" y="${y-15}" width="16" height="16" fill="${relleno(k)}"/>`+texto(x-46,y-1,VOTOS[k][0],19)+texto(x-46,y+34,cuenta(k),34,{w:700})});
+  s+=texto(12,H-30,'Los puntos señalan países pequeños. Fronteras de Natural Earth; no implican una postura sobre territorios en disputa.',12)+texto(12,H-12,AVISO,12);
+  return enmarcar(s,1120,H,S.fondo,o.titulo);
+}
+function svgONU(){
+  if(S.onu.vista==='real')return svgSala();
+  if(S.onu.vista==='mapa')return svgMapa();
+  const o=S.onu,orden=PAISES.map((p,i)=>({i,n:p[o.idioma]})).sort((a,b)=>a.n.localeCompare(b.n,o.idioma));
+  let s='',W,H,fondo,tinta;
+  if(o.vista==='tablero'){
+    W=1400;fondo='#000';tinta='#fff';
+    const t=(x,y,x2,px,extra='')=>`<text x="${x}" y="${y}" font-size="${px}" font-weight="700" fill="#fff"${extra}>${esc(x2)}</text>`;
+    s+=t(12,34,o.item,26)+t(12,66,o.titulo,26)+t(W-12,34,o.fecha,20,' text-anchor="end"')+t(W-12,66,veredicto(),22,' text-anchor="end"');
+    const filas=28;
+    orden.forEach((p,j)=>{const x=8+Math.floor(j/filas)*198,y=92+(j%filas)*24;
+      medir.font=`700 14px "${S.fuente}"`;let n=p.n.toUpperCase();
+      if(medir.measureText(n).width>166){while(medir.measureText(n+'…').width>166)n=n.slice(0,-1);n=n.trimEnd()+'…'}
+      s+=`<g data-p="${p.i}" style="cursor:pointer"><title>${esc(p.n)}: ${VOTOS[o.v[p.i]][0]}</title><rect x="${x}" y="${y-2}" width="195" height="23" fill="#000"/>${signo(x+2,y+1,o.v[p.i])}${t(x+23,y+14,n,14)}</g>`});
+    const y=92+filas*24+16;
+    ['f','c','a','n'].forEach((k,j)=>{const x=12+j*345;s+=`<rect x="${x}" y="${y}" width="330" height="40" fill="${VOTOS[k][1]}"/>`+
+      `<text x="${x+165}" y="${y+28}" font-size="22" font-weight="700" text-anchor="middle" fill="${k==='a'?'#000':'#fff'}">${VOTOS[k][0].toUpperCase()}: ${cuenta(k)}</text>`});
+    H=y+80;
+  }else{
+    W=1120;H=820;fondo=S.fondo;tinta=S.tinta;
+    s+=texto(W/2,56,o.titulo,34,{a:'middle',w:700})+texto(W/2,90,`${o.item} · ${o.fecha}`,19,{a:'middle'});
+    const{pts,rad}=arco(193,8);let i=0;
+    ['f','a','n','c'].forEach(k=>orden.filter(p=>o.v[p.i]===k).forEach(p=>{const q=pts[i++];
+      s+=`<g data-p="${p.i}" style="cursor:pointer"><title>${esc(p.n)}: ${VOTOS[k][0]}</title><circle cx="${(560+q.x*440).toFixed(1)}" cy="${(580+q.y*440).toFixed(1)}" r="${(rad*440).toFixed(1)}" fill="${VOTOS[k][1]}"/></g>`}));
+    s+=texto(560,555,veredicto(),28,{a:'middle',w:700});
+    ['f','a','n','c'].forEach((k,j)=>{const x=170+j*260;s+=texto(x,660,VOTOS[k][0],22,{a:'middle'})+texto(x,715,cuenta(k),46,{a:'middle',w:700,c:VOTOS[k][1]})});
+  }
+  s+=`<text x="12" y="${H-12}" font-size="14" fill="${tinta}">${AVISO}</text>`;
+  return enmarcar(s,W,H,fondo,o.titulo);
+}
+function enmarcar(s,W,H,fondo,nombre){H=Math.round(H);let A=H,k=1;
+  const f=S.modo==='onu'?+S.onu.formato:S.formato;if(f){k=Math.min(1,W*f/H);A=Math.round(W*f)}
+  return`<svg id="vista" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${A}" width="${W}" height="${A}" font-family="'${esc(S.fuente)}', Arial, sans-serif" role="img" aria-label="${esc(nombre)}"><rect width="100%" height="100%" fill="${fondo}"/><g transform="translate(${((W-W*k)/2).toFixed(1)} ${((A-H*k)/2).toFixed(1)}) scale(${k.toFixed(4)})">${s}</g></svg>`;
+}
+function dibujar(){
+  if(S.modo==='onu')return svgONU();
+  const tit=partir(S.titulo,S.tam,970,700),sub=partir(S.sub,19,310);
+  let s='',y=40+S.tam;
+  tit.forEach(l=>{s+=texto(75,y,l,S.tam,{w:700});y+=S.tam*1.15});
+  const ys=y;sub.forEach((l,i)=>s+=texto(75,ys+i*25,l,19));
+  const top=Math.max(ys-20,110);
+  let H;
+  const muchos=(S.modo==='dos'?['alta','baja']:[S.modo]).some(k=>['i','d'].some(l=>S[k].partidos.filter(p=>p.l===l).length>3));
+  if(!esArco()||muchos){
+    const r=apilado(ys+sub.length*25+20);s+=r.s;H=r.y+50;
+  }else if(S.modo==='dos'){
+    const a=S.alta,b=S.baja,hy=Math.max(top+45,ys+sub.length*25-60);
+    const cy=Math.max(hy+385,ys+sub.length*25+270),cb=cy+75;
+    s+=encabezado(a,558,cy-385,cy-256,true);
+    s+=linea(`M304 ${cy+5}V${cy}A256 256 0 0 1 816 ${cy}V${cy+5}`)+figura(a,560,cy-4,218,false)+total(a,560,cy-20);
+    s+=rotulos(a,cy-182,190);
+    s+=linea(`M77 ${cb}A483 483 0 0 0 1043 ${cb}`)+figura(b,560,cb+9,431,true)+total(b,560,cb+17);
+    s+=rotulos(b,cb+468,200)+encabezado(b,558,cb+484,cb+655,false);
+    H=cb+735;
+  }else{
+    const c=S[S.modo],hy=Math.max(top+45,ys+sub.length*25+10),cy=hy+570;
+    s+=encabezado(c,558,hy,hy+129,true)+linea(`M107 ${cy+5}V${cy}A453 453 0 0 1 1013 ${cy}V${cy+5}`)+figura(c,560,cy-8,415,false)+total(c,560,cy-30);
+    s+=rotulos(c,cy+55,230);
+    H=cy+340;
+  }
+  s+=texto(57,H-30,S.nota,16);
+  return enmarcar(s,1120,H,S.fondo,S.titulo);
+}
+function pintar(){
+  $('lienzo').innerHTML=dibujar();
+  const onu=S.modo==='onu';$('filaEstilo').hidden=onu;$('filaTipo').hidden=onu;document.querySelector('.tabs').hidden=onu;
+  document.querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-selected',(b.dataset.sec==='onu')===onu));
+  if(onu)$('oResultado').textContent=`${veredicto()}. A favor ${cuenta('f')}, en contra ${cuenta('c')}, abstenciones ${cuenta('a')}, sin voto ${cuenta('n')}.`;
+  ['alta','baja'].forEach(k=>{const c=S[k],a=asignados(c),co=c.partidos.filter(p=>p.co).reduce((t,p)=>t+p.e,0),m=mayoria(c),el=$('av-'+k);
+    el.textContent=(a>c.total?`Los partidos suman ${a}, más que el total.`:a<c.total?`${c.total-a} escaños sin asignar.`:'Todos asignados.')+
+     (c.partidos.some(p=>p.co)?` Coalición: ${co} (${co>=m?'tiene mayoría':'faltan '+(m-co)}).`:'')});
+  paneles();
+  try{localStorage.setItem('hemiciclo',JSON.stringify(S))}catch(e){}
+}
+function camaras(){
+  $('camaras').innerHTML=['alta','baja'].map(k=>{const c=S[k];return`<fieldset data-cam="${k}"${S.modo!=='dos'&&S.modo!==k?' hidden':''}><legend>${k==='alta'?'Cámara alta':'Cámara baja'}</legend>
+  <div class="mini"><label>Nombre: <input data-c="nombre" value="${esc(c.nombre)}" maxlength="34"></label>
+  <label>Filas (0 = auto): <input data-c="filas" type="number" min="0" max="200" value="${c.filas}"></label></div>
+  <div class="sl"><span>Escaños:</span><input data-c="total" type="range" min="0" max="1000" value="${aPos(c.total)}" aria-label="Escaños totales"><input data-c="total" type="number" min="1" max="${MAX}" value="${c.total}" aria-label="Escaños totales, número"></div>
+  ${c.partidos.map((p,i)=>`<div class="f" data-i="${i}">
+   <input type="color" data-k="c" value="${esc(p.c)}" aria-label="Color">
+   <input data-k="n" value="${esc(p.n)}" maxlength="30" aria-label="Partido">
+   <input data-k="e" type="number" min="0" max="${MAX}" value="${p.e}" aria-label="Escaños">
+   <select data-k="l" aria-label="Lado"><option value="i"${p.l==='i'?' selected':''}>Izq.</option><option value="d"${p.l==='d'?' selected':''}>Der.</option></select>
+   <button type="button" data-a="co" aria-pressed="${p.co}" title="Sumar a la coalición" aria-label="Coalición">${p.co?'✓':'+'}</button>
+   <button type="button" data-a="up" title="Subir" aria-label="Subir">↑</button>
+   <button type="button" data-a="x" title="Quitar" aria-label="Quitar">✕</button>
+   <input data-k="e" type="range" min="0" max="1000" value="${aPos(p.e)}" aria-label="Escaños del partido"><label class="logo">${p.logo?'Cambiar logo':'Poner logo'}<input type="file" accept="image/*" data-logo></label></div>`).join('')}
+  <div class="mini"><button type="button" data-a="nuevo">Agregar partido</button><span id="av-${k}"></span></div></fieldset>`}).join('');
+}
+const globales=['titulo','sub','nota','fuente','tam','tinta','fondo','linea','gris','punto','hueco','estilo','tema','formato','metodo','umbral'];
+const lim={tam:[24,60],punto:[60,115],hueco:[25,70],formato:[0,2],umbral:[0,100]};
+function campos(){globales.forEach(id=>$(id).value=S[id]);votos();const radio=document.querySelector(`[name=modo][value=${S.modo}]`);if(radio)radio.checked=true;camaras();document.querySelectorAll('[data-o]').forEach(e=>e.value=S.onu[e.dataset.o]);pintar();
+  if(S.modo==='onu')abrirTab('onu');else if(document.querySelector('[data-tab=onu][aria-selected=true]'))abrirTab('diseno')}
+globales.forEach(id=>$(id).addEventListener('input',e=>{const v=e.target.value;
+  if(lim[id]){if(v===''||+v<lim[id][0])return;S[id]=Math.min(+v,lim[id][1])}else S[id]=v;
+  if(id==='tema'&&TEMAS[v]){Object.assign(S,TEMAS[v]);campos();return}
+  if(['tinta','fondo','linea','gris','fuente'].includes(id)){S.tema='propio';$('tema').value='propio'}
+  pintar()}));
+const abrirTab=t=>document.querySelector(`[data-tab=${t}]`).click();
+document.querySelectorAll('[name=modo]').forEach(r=>r.onchange=()=>{S.modo=r.value;camaras();pintar()});
+let previo='dos';
+document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const onu=b.dataset.sec==='onu';if(onu===(S.modo==='onu'))return;
+  if(onu){previo=S.modo;S.modo='onu'}else S.modo=previo;
+  campos();abrirTab(onu?'onu':'diseno')});
+$('camaras').addEventListener('input',e=>{if(e.target.type==='file')return;const t=e.target,f=t.closest('[data-cam]'),c=S[f.dataset.cam],{c:campo,k}=t.dataset,desliza=t.type==='range';
+  if(campo==='nombre')c.nombre=t.value;
+  else if(campo==='filas'){if(t.value==='')return;c.filas=num(t.value,0,200)}
+  else if(campo==='total'||k==='e'){if(t.value==='')return;
+    const n=num(desliza?aNum(+t.value):t.value,campo?1:0,MAX);
+    if(campo){c.total=n;c.filas=0;f.querySelector('[data-c=filas]').value=0}else c.partidos[t.closest('.f').dataset.i].e=n;
+    (campo?f.querySelector('.sl'):t.closest('.f')).querySelectorAll(campo?'[data-c=total]':'[data-k=e]').forEach(o=>{if(o!==t)o.value=o.type==='range'?aPos(n):n})}
+  else if(k)c.partidos[t.closest('.f').dataset.i][k]=t.value;
+  luego()});
+$('camaras').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  const k=e.target.closest('[data-cam]').dataset.cam,l=S[k].partidos,i=+e.target.closest('.f')?.dataset.i;
+  if(a==='nuevo')l.push(P('Nuevo partido',['#3b8c4a','#e4802b','#7b4fa3','#d9b122'][l.length%4],0,'i'));
+  else if(a==='x')l.splice(i,1);else if(a==='co')l[i].co=!l[i].co;else if(i)[l[i-1],l[i]]=[l[i],l[i-1]];
+  camaras();pintar()});
+$('reset').onclick=()=>{if($('reset').dataset.ok){S=limpiar(structuredClone(base));campos();delete $('reset').dataset.ok;$('reset').textContent='Restablecer'}
+  else{$('reset').dataset.ok=1;$('reset').textContent='¿Borrar tus cambios?';setTimeout(()=>{delete $('reset').dataset.ok;$('reset').textContent='Restablecer'},4000)}};
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText(dibujar());$('estado').textContent='SVG copiado.'}catch(e){$('estado').textContent='No se pudo copiar.'}};
+const aPNG=()=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width*2;c.height=img.height*2;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/png')};img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(dibujar())});
+// Fuera de claude.ai (por ejemplo en GitHub Pages) se descarga con un enlace normal
+const local={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+(async()=>{const d=window.claude?await window.claude.use?.('downloads'):local;if(!d)return;
+  const guardar=async(filename,hacer)=>{try{await d.save({filename,data:await hacer()});$('estado').textContent=''}catch(e){$('estado').textContent='No se guardó el archivo.'}};
+  $('png').hidden=$('svgd').hidden=$('bajaJson').hidden=false;
+  $('bajaJson').onclick=()=>guardar('hemiciclo-proyecto.json',()=>new Blob([JSON.stringify(S)],{type:'application/json'}));
+  $('png').onclick=()=>guardar('hemiciclo.png',aPNG);
+  $('svgd').onclick=()=>guardar('hemiciclo.svg',()=>new Blob([dibujar()],{type:'image/svg+xml'}))})();
+const TEMAS={claro:{tinta:'#1f1d1c',fondo:'#fdfbf8',linea:'#9a9a9a',gris:'#adadad',fuente:'Trebuchet MS'},
+  oscuro:{tinta:'#f1eee8',fondo:'#17181c',linea:'#5c5f68',gris:'#4a4d55',fuente:'Trebuchet MS'},
+  periodico:{tinta:'#22201c',fondo:'#f3ead8',linea:'#8d8270',gris:'#bcb19c',fuente:'Georgia'}};
+const hex=(c,d)=>/^#[0-9a-f]{6}$/i.test(c)?c:d;
+function limpiar(g){
+  const s={...structuredClone(base),...g};
+  ['tinta','fondo','linea','gris'].forEach(k=>s[k]=hex(s[k],base[k]));
+  for(const[k,a,b]of[['tam',24,60],['punto',60,115],['hueco',25,70],['formato',0,2],['umbral',0,100]])s[k]=Math.min(b,Math.max(a,+s[k]||0));
+  for(const k of['titulo','sub','nota','fuente'])s[k]=String(s[k]??'');
+  if(!['dos','alta','baja','onu'].includes(s.modo))s.modo='dos';
+  {const o={...EJEMPLO,...s.onu};if(s.onu&&!s.onu.hora){o.vista='real';if(o.titulo==='El Golán sirio')for(const k of['item','titulo','fecha'])o[k]=EJEMPLO[k]}
+   for(const k of['item','titulo','fecha','hora','estado'])o[k]=String(o[k]);
+   if(!/^[fcan]{193}$/.test(o.v))o.v=EJEMPLO.v;if(!['hemi','tablero','mapa'].includes(o.vista))o.vista='real';if(o.idioma!=='en')o.idioma='es';if(o.regla!=='dos')o.regla='simple';o.formato=String(Math.min(2,Math.max(0,+o.formato||0)));s.onu=o}
+  if(!['puntos','cuadros','solido','circulo','bancas','cuadricula','barra'].includes(s.estilo))s.estilo='puntos';
+  for(const k of['alta','baja']){const c=s[k]||base[k];s[k]={nombre:String(c.nombre),total:num(c.total,1,MAX),filas:num(c.filas,0,200),
+    partidos:(Array.isArray(c.partidos)?c.partidos:[]).slice(0,60).map(p=>({n:String(p.n),c:hex(p.c,'#777777'),e:num(p.e,0,MAX),l:p.l==='d'?'d':'i',co:!!p.co,v:Math.max(0,+p.v||0),
+      logo:/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(p.logo)?p.logo:''}))}}
+  if(s.ref){const r={alta:{},baja:{}};for(const k of['alta','baja'])for(const[n,e]of Object.entries(s.ref[k]||{}))r[k][n]=num(e,0,MAX);s.ref=r}
+  return s;
+}
+const activas=()=>S.modo==='dos'?['alta','baja']:S.modo==='onu'?[]:[S.modo];
+
+// votos a escaños
+function asignar(v,n,metodo,umbral){
+  const tot=v.reduce((a,b)=>a+b,0),ok=v.map(x=>x>0&&x>=tot*umbral/100?x:0),suma=ok.reduce((a,b)=>a+b,0);
+  if(!suma)return v.map(()=>0);
+  if(metodo==='hare')return reparto(n,ok);
+  const e=v.map(()=>0);
+  for(let i=0;i<n;i++){let m=0,mejor=-1;ok.forEach((x,j)=>{const q=x/(metodo==='sl'?2*e[j]+1:e[j]+1);if(q>mejor){mejor=q;m=j}});e[m]++}
+  return e;
+}
+function votos(){
+  const c=S[$('vCam').value];
+  $('votos').innerHTML=`<table><tr><th>Partido</th><th>Votos</th><th>D'Hondt</th><th>S-L</th><th>Hare</th></tr>${c.partidos.map((p,i)=>`<tr><td>${esc(p.n)}</td><td><input type="number" min="0" data-v="${i}" value="${p.v||''}" style="width:110px" aria-label="Votos de ${esc(p.n)}"></td><td id="m0-${i}"></td><td id="m1-${i}"></td><td id="m2-${i}"></td></tr>`).join('')}</table>`;
+  resultados();
+}
+function resultados(){const c=S[$('vCam').value],v=c.partidos.map(p=>p.v||0),hay=v.some(x=>x);
+  ['dhondt','sl','hare'].forEach((m,j)=>asignar(v,c.total,m,S.umbral).forEach((e,i)=>{const td=$(`m${j}-${i}`);if(td)td.textContent=hay?e:'–'}));}
+$('votos').addEventListener('input',e=>{if(e.target.dataset.v==null)return;S[$('vCam').value].partidos[e.target.dataset.v].v=Math.max(0,+e.target.value||0);luego()});
+$('vCam').onchange=votos;
+$('repartir').onclick=()=>{const c=S[$('vCam').value];const v=c.partidos.map(p=>p.v||0);
+  if(!v.some(x=>x)){$('estado').textContent='Captura votos primero.';return}
+  asignar(v,c.total,S.metodo,S.umbral).forEach((e,i)=>c.partidos[i].e=e);camaras();pintar();$('estado').textContent='Escaños actualizados.'};
+
+// comparación
+$('guardaRef').onclick=()=>{S.ref={};for(const k of['alta','baja'])S.ref[k]=Object.fromEntries(S[k].partidos.map(p=>[p.n,p.e]));pintar()};
+$('borraRef').onclick=()=>{S.ref=null;pintar()};
+function cambios(){
+  if(!S.ref){$('cambios').innerHTML='<p class="nota">Sin comparación activa.</p>';return}
+  $('cambios').innerHTML=activas().map(k=>{const c=S[k],n=[...new Set([...Object.keys(S.ref[k]),...c.partidos.map(p=>p.n)])];
+    return`<p><b>${esc(c.nombre)}</b></p><table><tr><th>Partido</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr>${n.map(x=>{const a=S.ref[k][x]||0,b=c.partidos.filter(p=>p.n===x).reduce((t,p)=>t+p.e,0);return`<tr><td>${esc(x)}</td><td>${a}</td><td>${b}</td><td>${b>a?'+':''}${b-a}</td></tr>`}).join('')}</table>`}).join('');
+}
+
+// coaliciones mínimas
+function minimas(c,meta){
+  const ps=c.partidos.map((p,i)=>({i,e:p.e})).filter(p=>p.e>0).sort((a,b)=>b.e-a.e).slice(0,16),out=[];
+  for(let m=1;m<1<<ps.length;m++){let t=0,min=Infinity;const g=[];ps.forEach((p,j)=>{if(m>>j&1){t+=p.e;min=Math.min(min,p.e);g.push(p.i)}});if(t>=meta&&t-min<meta)out.push({g,t})}
+  return out.sort((a,b)=>a.g.length-b.g.length||b.t-a.t);
+}
+let listaCo=[];
+function coaliciones(){
+  listaCo=[];
+  $('coals').innerHTML=activas().map(k=>{const c=S[k],N=Math.max(c.total,asignados(c));
+    return`<p><b>${esc(c.nombre)}</b></p>`+[['Mayoría absoluta',mayoria(c)],['Dos terceras partes',Math.ceil(N*2/3)]].map(([t,m])=>{const l=minimas(c,m);
+      return`<p class="nota">${t}: ${m} · ${l.length} ${l.length===1?'combinación':'combinaciones'}${l.length>6?' (se muestran 6)':''}</p>`+l.slice(0,6).map(o=>{listaCo.push({k,g:o.g});return`<button type="button" class="co" data-n="${listaCo.length-1}">${o.g.map(i=>esc(c.partidos[i].n)).join(' + ')} = <b>${o.t}</b></button>`}).join('')}).join('')}).join('')
+    +'<button type="button" data-n="-1">Quitar resaltado</button>';
+}
+$('coals').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const o=listaCo[b.dataset.n];
+  for(const k of['alta','baja'])S[k].partidos.forEach((p,i)=>p.co=!!o&&o.k===k&&o.g.includes(i));camaras();pintar()});
+
+function paneles(){const t=document.querySelector('[data-tab][aria-selected=true]').dataset.tab;
+  if(t==='votos')resultados();else if(t==='comparar')cambios();else if(t==='coaliciones')coaliciones();}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o===b));
+  document.querySelectorAll('[data-pan]').forEach(d=>d.hidden=d.dataset.pan!==b.dataset.tab);
+  if(b.dataset.tab==='votos')votos();if(b.dataset.tab==='proyectos')proyectos();paneles()});
+
+// logos: se reducen a 96 px antes de guardarse
+$('camaras').addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-logo]')||!t.files[0])return;
+  const p=S[t.closest('[data-cam]').dataset.cam].partidos[t.closest('.f').dataset.i],url=URL.createObjectURL(t.files[0]),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const k=Math.min(96/img.width,96/img.height);
+    c.getContext('2d').drawImage(img,(96-img.width*k)/2,(96-img.height*k)/2,img.width*k,img.height*k);p.logo=c.toDataURL('image/png');URL.revokeObjectURL(url);camaras();pintar()};
+  img.onerror=()=>$('estado').textContent='No se pudo leer esa imagen.';img.src=url});
+
+// proyectos
+let memoria={};
+const leerP=()=>{try{return JSON.parse(localStorage.getItem('hemiciclo-proyectos'))||{}}catch(e){return memoria}};
+const escribirP=o=>{memoria=o;try{localStorage.setItem('hemiciclo-proyectos',JSON.stringify(o))}catch(e){$('estado').textContent='No se pudo guardar en este navegador; descarga el archivo.'}};
+function proyectos(){const n=Object.keys(leerP());
+  $('proyectos').innerHTML=n.length?n.map(x=>`<div class="mini"><span style="flex:1">${esc(x)}</span><button type="button" data-abrir="${esc(x)}">Abrir</button><button type="button" data-borrar="${esc(x)}">Borrar</button></div>`).join(''):'<p class="nota">Todavía no hay proyectos.</p>'}
+$('guardaP').onclick=()=>{const n=$('nombreP').value.trim()||S.titulo||'Sin nombre',o=leerP();o[n]=S;escribirP(o);proyectos();$('estado').textContent=`Proyecto «${n}» guardado.`};
+$('proyectos').addEventListener('click',e=>{const{abrir,borrar}=e.target.dataset,o=leerP();
+  if(abrir){S=limpiar(o[abrir]);campos();$('nombreP').value=abrir}
+  else if(borrar){if(e.target.dataset.ok){delete o[borrar];escribirP(o);proyectos()}else{e.target.dataset.ok=1;e.target.textContent='¿Seguro?'}}});
+$('abreJson').onchange=async e=>{try{const g=JSON.parse(await e.target.files[0].text());if(!g.alta||!g.baja)throw 0;S=limpiar(g);campos();$('estado').textContent='Proyecto abierto.'}catch(x){$('estado').textContent='Ese archivo no es un proyecto válido.'}e.target.value=''};
+const COLORES=['#c53842','#1f63a8','#3b8c4a','#e4802b','#7b4fa3','#d9b122','#1f9aa5','#c2528b'];
+$('pegar').onclick=()=>{const c=S[$('pCam').value];
+  const l=$('pegado').value.split('\n').map(x=>x.split(/\t|;|,(?=\s)/).map(y=>y.trim())).filter(x=>x[0]&&/^\d/.test(x[1]||''));
+  if(!l.length){$('estado').textContent='No encontré filas con nombre y escaños.';return}
+  const n=x=>+String(x||'').replace(/[,\s]/g,'')||0;
+  c.partidos=l.slice(0,60).map((x,i)=>({...P(x[0],COLORES[i%8],num(n(x[1]),0,MAX),i<l.length/2?'i':'d'),v:n(x[2])}));
+  c.total=Math.max(1,Math.min(MAX,asignados(c)));c.filas=0;camaras();votos();pintar();$('estado').textContent='Partidos reemplazados.'};
+
+// plantillas verificadas
+const Q=(l,...a)=>a.map(([n,c,e])=>P(n,c,e,l));
+const PLANTILLAS={
+ mx:()=>({modo:'dos',titulo:'Composición del Congreso de la Unión',sub:'Grupos parlamentarios de la LXVI Legislatura en México.',nota:'Fuentes: Cámara de Diputados (SITL, 21 dic 2026) y SIL-Segob (Senado, consultado el 30 dic 2026).',
+  alta:{nombre:'Senado',total:128,filas:0,partidos:[...Q('i',['Morena','#8b1e3f',66],['PVEM','#4ea33a',14],['PT','#d6342c',6]),...Q('d',['Sin partido','#777777',2],['MC','#f58220',6],['PRI','#0f8a4b',13],['PAN','#1b5faa',21])]},
+  baja:{nombre:'Cámara de Diputados',total:500,filas:0,partidos:[...Q('i',['Morena','#8b1e3f',254],['PVEM','#4ea33a',62],['PT','#d6342c',49]),...Q('d',['Independiente','#777777',1],['MC','#f58220',29],['PRI','#0f8a4b',36],['PAN','#1b5faa',69])]}}),
+ us:()=>({modo:'dos',titulo:'Congreso de Estados Unidos tras la elección de 2026',sub:'Escaños por partido en ambas cámaras. En el Senado, la cifra demócrata incluye 2 miembros que se suman a su bancada.',nota:'Fuente: The Associated Press, 30 dic 2026, 2:09 p. m. CT.',
+  alta:{nombre:'Senado',total:100,filas:0,partidos:[...Q('i',['Demócratas','#1f63a8',56]),...Q('d',['Republicanos','#c53842',44])]},
+  baja:{nombre:'Cámara de Representantes',total:435,filas:0,partidos:[...Q('i',['Demócratas','#1f63a8',260]),...Q('d',['Republicanos','#c53842',175])]}}),
+ es:()=>({modo:'baja',titulo:'Congreso de los Diputados de España',sub:'Elecciones generales del 29 de noviembre de 2026, con el voto exterior.',nota:'Fuente: Demócrata y El Español, escrutinio general (diciembre de 2026).',
+  baja:{nombre:'Congreso',total:350,filas:0,partidos:[...Q('i',['EH Bildu','#86b817',7],['Frente Amplio','#8e3a9d',10],['BNG','#6cb4e4',2],['Adelante Andalucía','#2e8b57',4],['Compromís','#e07b39',3],['ERC','#f2b134',11],['PSOE','#d8232a',117]),...Q('d',['PNV','#1d7a3e',3],['Junts','#22b8ad',5],['CC','#e8c900',2],['UPN-PP','#35578f',2],['PP','#1f74c4',132],['Vox','#5ab031',52])]}})};
+$('plantilla').onchange=e=>{const f=PLANTILLAS[e.target.value];e.target.value='';if(!f)return;const n=f();
+  S=limpiar({...S,ref:null,alta:S.alta,baja:S.baja,...n});campos();$('estado').textContent='Plantilla cargada.'};
+
+document.querySelectorAll('[data-o]').forEach(e=>e.addEventListener('input',()=>{S.onu[e.dataset.o]=e.value;pintar()}));
+const ponerVoto=(i,k)=>S.onu.v=S.onu.v.slice(0,i)+k+S.onu.v.slice(i+1);
+$('lienzo').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g||S.modo!=='onu')return;const i=+g.dataset.p;ponerVoto(i,'fcan'[('fcan'.indexOf(S.onu.v[i])+1)%4]);pintar()});
+document.querySelectorAll('[data-todos]').forEach(b=>b.onclick=()=>{const k=b.dataset.todos;if(k==='ej'){S.onu=structuredClone(EJEMPLO);campos()}else{S.onu.v=k.repeat(193);pintar()}});
+const plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+$('oAsignar').onclick=()=>{const mal=[];$('oLista').value.split(/[,;\n]/).map(plano).filter(Boolean).forEach(n=>{
+  const i=PAISES.findIndex(p=>plano(p.es)===n||plano(p.en)===n);if(i<0)mal.push(n);else ponerVoto(i,$('oVoto').value)});
+  pintar();$('estado').textContent=mal.length?'No reconocí: '+mal.join(', '):'Votos asignados.'};
+
+function convertir(g){
+  if(!g)return limpiar(structuredClone(base));
+  if(g.v===2)return limpiar(g);
+  const s=limpiar(structuredClone(base));if(!Array.isArray(g.partidos))return s;
+  s.modo='baja';s.titulo=g.titulo;s.sub='';s.nota='';
+  s.baja={nombre:'Cámara',total:g.total,filas:g.filas,partidos:g.partidos.map((p,i)=>({...p,l:i<g.partidos.length/2?'i':'d'}))};
+  return s;
+}
+function iniciar(d){let g=d&&(d.v||d.partidos)?d:null;if(!g)try{g=JSON.parse(localStorage.getItem('hemiciclo'))}catch(e){}S=convertir(g);campos()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude?.hot?.data);
+</script>
+</body>
+</html>
